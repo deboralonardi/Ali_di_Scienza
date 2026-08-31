@@ -281,7 +281,11 @@
         ${calloutBlock('⚠️', 'Attenzione a', m.attenzione, 'border-amber-200', 'bg-amber-50', 'text-amber-700')}
         ${calloutBlock('🏫', 'Trasferibilità in classe', m.trasferibilita, 'border-sky-200', 'bg-sky-50', 'text-sky-700')}
         ${calloutBlock('🎯', 'Competenza allenata', m.competenza, 'border-violet-200', 'bg-violet-50', 'text-violet-700')}
+        <div class="pt-1 text-center">
+          <button type="button" data-action="close-mission" class="text-xs font-medium text-slate-400 hover:text-slate-600 inline-flex items-center gap-1">✕ Chiudi missione</button>
+        </div>
       `;
+      document.getElementById('missionBody').querySelector('[data-action="close-mission"]')?.addEventListener('click', showHome);
 
       document.querySelectorAll('#page-mission [data-action="prev"]').forEach(b => b.disabled = index === 0);
       document.querySelectorAll('#page-mission [data-action="next"]').forEach(b => {
