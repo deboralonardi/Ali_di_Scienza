@@ -1,821 +1,323 @@
 <!DOCTYPE html>
-<html lang="it" class="h-full">
+<html lang="it">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PCTO AeroPhysics – Sito Vetrina Editabile</title>
+  <title>Missioni sul Campo</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#c026d3" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Missioni" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body { box-sizing: border-box; }
-    .space-bg { background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #16213e 100%); }
-    .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
-    .neon-glow { box-shadow: 0 0 20px rgba(102,126,234,.5); }
-    .hover-lift { transition: transform .3s ease, box-shadow .3s ease; }
-    .hover-lift:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(0,0,0,.2); }
+    html, body { height: 100%; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .app-shell {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: #f8fafc;
+    }
+    @media (min-width: 640px) {
+      .app-shell {
+        height: 820px;
+        max-width: 26rem;
+        margin: 2.5rem auto;
+        border-radius: 2.5rem;
+        box-shadow: 0 25px 60px -15px rgba(0,0,0,.4);
+        outline: 8px solid #0f172a;
+        outline-offset: -1px;
+        overflow: hidden;
+      }
+    }
     .page { display: none; }
-    .page.active { display: block; }
-    .nav-link { transition: all .3s ease; position: relative; }
-    .nav-link.active { color: #60a5fa; }
-    .nav-link.active::after { content: ""; position: absolute; bottom: -2px; left: 0; right: 0; height: 2px; background: linear-gradient(90deg,#60a5fa,#a78bfa); }
-    .floating-animation { animation: float 6s ease-in-out infinite; }
-    @keyframes float { 0%,100%{transform: translateY(0)} 50%{transform: translateY(-20px)} }
-    .pulse-animation { animation: pulse 2s infinite; }
-    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.7} }
-    .mobile-menu { display: none; }
-    .mobile-menu.open { display: block; }
-    @media (max-width:768px){ .desktop-menu{display:none} .mobile-menu-btn{display:block} }
-    @media (min-width:769px){ .mobile-menu-btn{display:none} }
-    .file-upload-area{ border:2px dashed #60a5fa; transition: all .3s ease; }
-    .file-upload-area:hover{ border-color:#a78bfa; background-color: rgba(96,165,250,.1); }
-
-    /* Modifica in-place: solo gli elementi con questa classe diventano editabili */
-    .editing-enabled { position: relative; cursor: text; }
-    .editing-enabled:hover { background-color: rgba(59,130,246,.08); border-radius: 4px; outline: 1px dashed rgba(59,130,246,.5); }
-    .editing-enabled[contenteditable="true"] { background-color: rgba(59,130,246,.12); outline: 2px solid #3b82f6; border-radius: 4px; }
-    .editing-enabled[contenteditable="true"]:focus { outline: 2px solid #10b981; background-color: rgba(16,185,129,.10); }
-
-    /* Banner edit */
-    .edit-banner { position: fixed; top: 1rem; left: 1rem; z-index: 50; }
-
-    /* Controls visible only in editing mode */
-    .editing-controls { display: none; }
-    .editing-controls.visible { display: block; }
-    .material-link-input { background-color: rgba(255,255,255,0.04); border: 1px dashed rgba(255,255,255,0.08); color: #fff; padding: .4rem .6rem; border-radius: .5rem; width:100%; }
-    .material-controls { margin-top: .6rem; display:flex; gap:.5rem; align-items:center; }
-    .material-controls .btn { padding:.4rem .6rem; border-radius:.4rem; font-size:.875rem; }
-    .material-hint { font-size:.75rem; color:#9ca3af; }
-    .material-download { display:inline-block; text-decoration:none; }
-    .hidden { display: none !important; }
+    .page.active { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+    .fade-in { animation: fadeIn .35s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .prose-body p, .prose-body li { line-height: 1.6; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(0,0,0,.15); border-radius: 3px; }
   </style>
 </head>
-<body class="h-full space-bg text-white">
-  <!-- Banner modalità -->
-  <div id="editBanner" class="edit-banner bg-green-600 text-white px-4 py-2 rounded-lg shadow-lg text-sm hidden">
-    <div class="flex items-center space-x-2">
-      <span>✏️</span>
-      <span>Modalità Editing Attiva – clicca sui testi per modificarli</span>
-    </div>
+<body class="bg-slate-900">
+
+  <div class="app-shell" id="appShell">
+
+    <!-- ===== HOME PAGE ===== -->
+    <section id="page-home" class="page active">
+      <header class="shrink-0 bg-gradient-to-br from-indigo-600 via-fuchsia-600 to-pink-600 text-white px-6 pt-8 pb-6 relative overflow-hidden">
+        <div class="absolute -top-8 -right-8 w-32 h-32 bg-white/10 rounded-full"></div>
+        <div class="absolute -bottom-10 -left-6 w-28 h-28 bg-white/10 rounded-full"></div>
+        <div class="relative">
+          <h1 class="text-3xl font-extrabold leading-tight">🎯 Missioni<br>sul Campo</h1>
+          <p class="text-white/85 text-sm mt-3 leading-relaxed">
+            Queste sono le missioni per te durante le attività di didattica in campo. Segui i passaggi con lo smartphone o il tablet e carica il risultato nella pagina indicata del sito (Google Site).
+          </p>
+        </div>
+      </header>
+
+      <main class="flex-1 overflow-y-auto px-5 py-5 space-y-4" id="missionListWrap">
+        <!-- mission cards injected by JS -->
+      </main>
+
+      <footer class="shrink-0 px-5 py-3 bg-white border-t border-slate-200 text-center">
+        <button id="installBtn" class="hidden w-full mb-2 px-4 py-2.5 rounded-xl bg-fuchsia-600 text-white text-sm font-semibold">📲 Installa l'app</button>
+        <p class="text-xs text-slate-400">Scorri e scegli la tua missione ✨</p>
+        <p class="text-[10px] text-slate-300 mt-1">Creator: Debora Lonardi</p>
+      </footer>
+    </section>
+
+    <!-- ===== MISSION DETAIL TEMPLATE (rendered dynamically) ===== -->
+    <section id="page-mission" class="page">
+      <header id="missionHeader" class="shrink-0 text-white px-5 pt-6 pb-5 relative overflow-hidden">
+        <div class="flex items-center justify-between relative mb-4">
+          <button data-action="home" class="w-9 h-9 flex items-center justify-center rounded-full bg-white/15 hover:bg-white/25 text-lg">←</button>
+          <span id="missionProgress" class="text-xs font-semibold bg-white/15 px-3 py-1 rounded-full"></span>
+        </div>
+        <div class="flex items-start gap-3 relative">
+          <span id="missionIcon" class="text-4xl leading-none"></span>
+          <div>
+            <h1 id="missionTitle" class="text-2xl font-extrabold leading-tight"></h1>
+            <div class="flex flex-wrap gap-2 mt-2">
+              <span id="missionTool" class="text-xs font-semibold bg-white/20 px-2.5 py-1 rounded-full"></span>
+              <span id="missionTime" class="text-xs font-semibold bg-white/20 px-2.5 py-1 rounded-full"></span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 overflow-y-auto px-5 py-5 space-y-5 prose-body fade-in" id="missionBody">
+        <!-- sections injected by JS -->
+      </main>
+
+      <footer class="shrink-0 px-4 py-3 bg-white border-t border-slate-200 flex items-center gap-2">
+        <button data-action="prev" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-100 text-slate-600 text-sm font-semibold disabled:opacity-30 disabled:cursor-not-allowed">‹ Precedente</button>
+        <button data-action="home" class="w-11 h-11 shrink-0 flex items-center justify-center rounded-xl bg-slate-100 text-slate-600 text-lg">🏠</button>
+        <button data-action="next" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold disabled:opacity-30 disabled:cursor-not-allowed">Successiva ›</button>
+      </footer>
+    </section>
+
   </div>
-
-  <!-- Header -->
-  <header class="bg-black/50 backdrop-blur-md sticky top-0 z-40 border-b border-blue-500/30">
-    <div class="max-w-7xl mx-auto px-6 py-4">
-      <nav class="flex items-center justify-between">
-        <div class="flex items-center space-x-3">
-          <!-- Logo -->
-          <svg class="w-10 h-10 text-blue-400" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
-            <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="2"/>
-            <path d="M30 50 L50 30 L70 50 L50 70 Z" fill="currentColor" opacity="0.7"/>
-            <circle cx="50" cy="50" r="8" fill="currentColor"/>
-            <path d="M50 20 L50 80 M20 50 L80 50" stroke="currentColor" stroke-width="1" opacity=".5"/>
-          </svg>
-          <h1 class="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent editing-enabled" data-key="brand-title">Ali di Scienza</h1>
-        </div>
-
-        <!-- Menu Desktop -->
-        <div class="desktop-menu flex space-x-6">
-          <a href="#home" class="nav-link text-gray-300 hover:text-blue-400" data-page="home">Progetto</a>
-          <a href="#materials" class="nav-link text-gray-300 hover:text-blue-400" data-page="materials">Materiali</a>
-          <a href="#application" class="nav-link text-gray-300 hover:text-blue-400" data-page="application">Candidature</a>
-          <a href="#program" class="nav-link text-gray-300 hover:text-blue-400" data-page="program">Programma</a>
-          <a href="#media" class="nav-link text-gray-300 hover:text-blue-400" data-page="media">Media</a>
-          <a href="#communications" class="nav-link text-gray-300 hover:text-blue-400" data-page="communications">Comunicazioni</a>
-          <a href="missioni.html" class="nav-link text-gray-300 hover:text-blue-400">🎯 Missioni</a>
-          <a href="#webmaster" class="nav-link text-gray-300 hover:text-blue-400" data-page="webmaster">Webmaster</a>
-        </div>
-
-        <!-- Menu Mobile -->
-        <button class="mobile-menu-btn text-gray-300 hover:text-blue-400" id="mobileMenuBtn" aria-label="Apri menu">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-        </button>
-      </nav>
-
-      <div class="mobile-menu mt-4 pb-4" id="mobileMenu" aria-hidden="true">
-        <div class="flex flex-col space-y-3">
-          <a href="#home" class="nav-link text-gray-300 hover:text-blue-400 py-2" data-page="home">Progetto</a>
-          <a href="#materials" class="nav-link text-gray-300 hover:text-blue-400 py-2" data-page="materials">Materiali</a>
-          <a href="#application" class="nav-link text-gray-300 hover:text-blue-400 py-2" data-page="application">Candidature</a>
-          <a href="#program" class="nav-link text-gray-300 hover:text-blue-400 py-2" data-page="program">Programma</a>
-          <a href="#media" class="nav-link text-gray-300 hover:text-blue-400 py-2" data-page="media">Media</a>
-          <a href="#communications" class="nav-link text-gray-300 hover:text-blue-400 py-2" data-page="communications">Comunicazioni</a>
-          <a href="missioni.html" class="nav-link text-gray-300 hover:text-blue-400 py-2">🎯 Missioni</a>
-          <a href="#webmaster" class="nav-link text-gray-300 hover:text-blue-400 py-2" data-page="webmaster">Webmaster</a>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- Toolbar azioni (visibile solo su Webmaster) -->
-  <div id="toolbarActions" class="sticky top-16 z-30 bg-black/30 backdrop-blur-md border-y border-blue-500/20">
-    <div class="max-w-7xl mx-auto px-6 py-3 flex flex-wrap gap-2 items-center">
-      <button id="toggleEdit" class="px-4 py-2 rounded bg-blue-600 hover:bg-blue-700">✏️ Modalità editing</button>
-      <button id="saveEdits" class="px-4 py-2 rounded bg-emerald-600 hover:bg-emerald-700">💾 Salva (local)</button>
-      <button id="clearEdits" class="px-4 py-2 rounded bg-red-600 hover:bg-red-700">🧹 Ripristina</button>
-      <span class="text-xs text-gray-300">(Il salvataggio resta nel tuo browser)</span>
-    </div>
-  </div>
-
-  <main class="min-h-full">
-    <!-- HOME / Progetto -->
-    <section id="home" class="page active">
-      <section class="py-20 px-6 relative overflow-hidden">
-        <div class="absolute inset-0 opacity-20">
-          <div class="absolute top-10 left-10 w-2 h-2 bg-blue-400 rounded-full pulse-animation"></div>
-          <div class="absolute top-32 right-20 w-1 h-1 bg-purple-400 rounded-full pulse-animation" style="animation-delay:.5s"></div>
-          <div class="absolute bottom-20 left-1/4 w-3 h-3 bg-cyan-400 rounded-full pulse-animation" style="animation-delay:1s"></div>
-          <div class="absolute top-1/2 right-10 w-2 h-2 bg-pink-400 rounded-full pulse-animation" style="animation-delay:1.5s"></div>
-        </div>
-        <div class="max-w-6xl mx-auto text-center relative z-10">
-          <div class="floating-animation mb-8">
-            <svg class="w-32 h-32 mx-auto text-blue-400" viewBox="0 0 200 200" fill="currentColor" aria-hidden="true">
-              <defs>
-                <linearGradient id="shipGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" style="stop-color:#60a5fa"/>
-                  <stop offset="100%" style="stop-color:#a78bfa"/>
-                </linearGradient>
-              </defs>
-              <path d="M100 20 L140 60 L120 100 L100 80 L80 100 L60 60 Z" fill="url(#shipGradient)"/>
-              <circle cx="100" cy="60" r="15" fill="#ffffff" opacity="0.8"/>
-            </svg>
-          </div>
-          <h1 class="text-6xl font-bold mb-6 bg-gradient-to-r from-blue-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent editing-enabled" data-key="home-title">Ali di Scienza</h1>
-          <p class="text-2xl text-gray-300 mb-8 max-w-4xl mx-auto editing-enabled" data-key="home-subtitle">Percorso PCTO nel mondo dell'aviazione: dalla fisica del volo alla meteorologia, dalla tecnica di pilotaggio alla manutenzione.</p>
-          <div class="flex flex-wrap justify-center gap-4">
-            <a href="#materials" class="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-8 py-4 rounded-full text-lg font-semibold hover-lift neon-glow">🚀 Inizia l'Avventura</a>
-            <a href="#program" class="border-2 border-blue-400 text-blue-400 px-8 py-4 rounded-full text-lg font-semibold hover:bg-blue-400 hover:text-white transition-all">📖 Scopri di più</a>
-          </div>
-        </div>
-      </section>
-
-      <section class="py-16 px-6">
-        <div class="max-w-6xl mx-auto">
-          <h2 class="text-4xl font-bold text-center mb-12 bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent editing-enabled" data-key="caratteristiche-title">Caratteristiche del Progetto</h2>
-          <div class="grid md:grid-cols-3 gap-8">
-            <div class="bg-gradient-to-br from-blue-900 to-purple-900 p-8 rounded-2xl hover-lift border border-blue-500/30">
-              <div class="flex items-center gap-3 mb-4">
-                <svg class="w-8 h-8 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1.6"/></svg>
-                <h3 class="text-2xl font-bold text-white">Fisica del Volo</h3>
-              </div>
-              <p class="text-gray-300">Comprendi come e perché vola l'aliante: volo planato, resistenza dell'aria, cenni di pilotaggio.</p>
-            </div>
-            <div class="bg-gradient-to-br from-purple-900 to-pink-900 p-8 rounded-2xl hover-lift border border-purple-500/30">
-              <div class="flex items-center gap-3 mb-4">
-                <svg class="w-8 h-8 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="3"/></svg>
-                <h3 class="text-2xl font-bold text-white">Meteorologia</h3>
-              </div>
-              <p class="text-gray-300">Pressione, vento, stabilità, nubi e fenomeni convettivi per un volo consapevole.</p>
-            </div>
-            <div class="bg-gradient-to-br from-cyan-900 to-blue-900 p-8 rounded-2xl hover-lift border border-cyan-500/30">
-              <div class="flex items-center gap-3 mb-4">
-                <svg class="w-8 h-8 text-blue-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/></svg>
-                <h3 class="text-2xl font-bold text-white">Tecnica di Pilotaggio</h3>
-              </div>
-              <p class="text-gray-300">Strumenti, tecniche, gestione emergenze e pianificazione del volo.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-    </section>
-
-    <!-- MATERIALI -->
-    <section id="materials" class="page">
-      <section class="py-20 px-6">
-        <div class="max-w-6xl mx-auto">
-          <div class="text-center mb-16">
-            <h1 class="text-5xl font-bold mb-6 bg-gradient-to-r from-green-400 to-blue-400 bg-clip-text text-transparent editing-enabled" data-key="materials-title">📚 Materiali Didattici</h1>
-            <p class="text-xl text-gray-300 max-w-3xl mx-auto editing-enabled" data-key="materials-subtitle">Accedi a manuali, fogli di calcolo e risorse multimediali per il tuo percorso PCTO.</p>
-          </div>
-
-          <div id="materialsGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <div class="bg-gradient-to-br from-blue-900 to-indigo-900 p-8 rounded-2xl hover-lift border border-blue-500/30" data-material="m1">
-              <h3 class="text-2xl font-bold text-white mb-2 editing-enabled" data-key="m1-title">Manuale di Aerodinamica</h3>
-              <p class="text-gray-300 mb-4 editing-enabled" data-key="m1-desc">Guida ai principi fisici del volo.</p>
-              <a id="m1-download" class="material-download w-full inline-block bg-blue-600 hover:bg-blue-700 text-white py-3 px-4 rounded-lg font-semibold text-center" href="files/manuale-aerodinamica.pdf" target="_blank" rel="noopener">📥 Scarica Manuale</a>
-              <div class="editing-controls mt-4" data-controls-for="m1">
-                <label class="material-hint">Link esterno (Drive/Dropbox) o URL file:</label>
-                <div class="material-controls">
-                  <input id="m1-url" class="material-link-input" type="url" placeholder="https://drive.google.com/..." />
-                  <button class="btn bg-indigo-600 hover:bg-indigo-700 text-white" data-action="save-link" data-material="m1">Salva</button>
-                  <button class="btn bg-gray-700 hover:bg-gray-600 text-white" data-action="clear-link" data-material="m1">Rimuovi</button>
-                </div>
-                <div class="material-hint">Incolla il link condiviso da Drive; lo convertirò in download diretto quando possibile.</div>
-              </div>
-            </div>
-
-            <div class="bg-gradient-to-br from-green-900 to-emerald-900 p-8 rounded-2xl hover-lift border border-green-500/30" data-material="m2">
-              <h3 class="text-2xl font-bold text-white mb-2 editing-enabled" data-key="m2-title">Calcoli di Volo</h3>
-              <p class="text-gray-300 mb-4 editing-enabled" data-key="m2-desc">Fogli Excel con formule e simulazioni.</p>
-              <a id="m2-download" class="material-download w-full inline-block bg-green-600 hover:bg-green-700 text-white py-3 px-4 rounded-lg font-semibold text-center" href="files/calcoli-volo.xlsx" target="_blank" rel="noopener">📥 Scarica Calcoli</a>
-              <div class="editing-controls mt-4" data-controls-for="m2">
-                <label class="material-hint">Link esterno (Drive/Dropbox) o URL file:</label>
-                <div class="material-controls">
-                  <input id="m2-url" class="material-link-input" type="url" placeholder="https://drive.google.com/..." />
-                  <button class="btn bg-indigo-600 hover:bg-indigo-700 text-white" data-action="save-link" data-material="m2">Salva</button>
-                  <button class="btn bg-gray-700 hover:bg-gray-600 text-white" data-action="clear-link" data-material="m2">Rimuovi</button>
-                </div>
-                <div class="material-hint">Incolla il link condiviso da Drive; lo convertirò in download diretto quando possibile.</div>
-              </div>
-            </div>
-
-            <div class="bg-gradient-to-br from-purple-900 to-pink-900 p-8 rounded-2xl hover-lift border border-purple-500/30" data-material="m3">
-              <h3 class="text-2xl font-bold text-white mb-2 editing-enabled" data-key="m3-title">Video Lezioni</h3>
-              <p class="text-gray-300 mb-4 editing-enabled" data-key="m3-desc">Tutorial pratici e dimostrazioni.</p>
-              <a id="m3-download" class="material-download w-full inline-block bg-purple-600 hover:bg-purple-700 text-white py-3 px-4 rounded-lg font-semibold text-center" href="files/video-lezioni.zip" target="_blank" rel="noopener">📥 Scarica Video</a>
-              <div class="editing-controls mt-4" data-controls-for="m3">
-                <label class="material-hint">Link esterno (Drive/Dropbox) o URL file:</label>
-                <div class="material-controls">
-                  <input id="m3-url" class="material-link-input" type="url" placeholder="https://drive.google.com/..." />
-                  <button class="btn bg-indigo-600 hover:bg-indigo-700 text-white" data-action="save-link" data-material="m3">Salva</button>
-                  <button class="btn bg-gray-700 hover:bg-gray-600 text-white" data-action="clear-link" data-material="m3">Rimuovi</button>
-                </div>
-                <div class="material-hint">Incolla il link condiviso da Drive; lo convertirò in download diretto quando possibile.</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="mt-16 bg-gradient-to-r from-gray-800 to-gray-900 p-8 rounded-2xl">
-            <h2 class="text-3xl font-bold text-center mb-8 text-white editing-enabled" data-key="risorse-title">📖 Risorse Aggiuntive</h2>
-            <div class="grid md:grid-cols-2 gap-8">
-              <div>
-                <h3 class="text-xl font-bold text-blue-400 mb-4 editing-enabled" data-key="links-title">🌐 Link Utili</h3>
-                <ul class="space-y-2 text-gray-300">
-                  <li class="editing-enabled" data-key="link1">• Simulatori di volo online</li>
-                  <li class="editing-enabled" data-key="link2">• Database meteorologici</li>
-                  <li class="editing-enabled" data-key="link3">• Calcolatori prestazioni</li>
-                  <li class="editing-enabled" data-key="link4">• Mappe aeronautiche</li>
-                </ul>
-              </div>
-              <div>
-                <h3 class="text-xl font-bold text-green-400 mb-4 editing-enabled" data-key="biblio-title">📚 Bibliografia</h3>
-                <ul class="space-y-2 text-gray-300">
-                  <li class="editing-enabled" data-key="book1">• "Principi del Volo" – Anderson</li>
-                  <li class="editing-enabled" data-key="book2">• "Meteorologia Aeronautica" – Rossi</li>
-                  <li class="editing-enabled" data-key="book3">• "Tecniche di Pilotaggio" – Bianchi</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </section>
-
-    <!-- APPLICATION (CANDIDATURE) - the form is kept as you requested -->
-    <section id="application" class="page">
-      <section class="py-20 px-6">
-        <div class="max-w-4xl mx-auto">
-          <div class="text-center mb-12">
-            <h1 class="text-5xl font-bold mb-4 bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent editing-enabled" data-key="app-title">🎯 Candidature PCTO</h1>
-            <p class="text-xl text-gray-300 max-w-3xl mx-auto editing-enabled" data-key="app-subtitle">Compila il modulo per candidare la tua scuola al progetto "Ali di Scienza".</p>
-          </div>
-
-          <div class="bg-gradient-to-br from-gray-800 to-gray-900 p-8 rounded-2xl border border-purple-500/30">
-            <form id="applicationForm" class="space-y-6">
-              <div class="grid md:grid-cols-2 gap-6">
-                <div>
-                  <label for="schoolName" class="block text-sm font-medium text-gray-300 mb-2">🏫 Nome Istituto *</label>
-                  <input type="text" id="schoolName" name="schoolName" required class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent" />
-                </div>
-                <div>
-                  <label for="schoolType" class="block text-sm font-medium text-gray-300 mb-2">📚 Tipo di Scuola *</label>
-                  <select id="schoolType" name="schoolType" required class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent">
-                    <option value="">Seleziona tipo</option>
-                    <option value="liceo-scientifico">Liceo Scientifico</option>
-                    <option value="istituto-tecnico">Istituto Tecnico</option>
-                    <option value="istituto-professionale">Istituto Professionale</option>
-                    <option value="altro">Altro</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="grid md:grid-cols-2 gap-6">
-                <div>
-                  <label for="city" class="block text-sm font-medium text-gray-300 mb-2">🌍 Città *</label>
-                  <input type="text" id="city" name="city" required class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent" />
-                </div>
-                <div>
-                  <label for="province" class="block text-sm font-medium text-gray-300 mb-2">📍 Provincia *</label>
-                  <input type="text" id="province" name="province" required class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent" />
-                </div>
-              </div>
-
-              <div class="border-t border-gray-600 pt-6">
-                <h3 class="text-xl font-bold text-white mb-4 editing-enabled" data-key="ref-title">👨🏫 Referente del Progetto</h3>
-                <div class="grid md:grid-cols-2 gap-6">
-                  <div>
-                    <label for="contactName" class="block text-sm font-medium text-gray-300 mb-2">👤 Nome e Cognome *</label>
-                    <input type="text" id="contactName" name="contactName" required class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent" />
-                  </div>
-                  <div>
-                    <label for="contactRole" class="block text-sm font-medium text-gray-300 mb-2">💼 Ruolo *</label>
-                    <input type="text" id="contactRole" name="contactRole" required class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent" />
-                  </div>
-                </div>
-                <div class="grid md:grid-cols-2 gap-6 mt-6">
-                  <div>
-                    <label for="contactEmail" class="block text-sm font-medium text-gray-300 mb-2">📧 Email *</label>
-                    <input type="email" id="contactEmail" name="contactEmail" required class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent" />
-                  </div>
-                  <div>
-                    <label for="contactPhone" class="block text-sm font-medium text-gray-300 mb-2">📱 Telefono</label>
-                    <input type="tel" id="contactPhone" name="contactPhone" class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent" />
-                  </div>
-                </div>
-              </div>
-
-              <div class="border-t border-gray-600 pt-6">
-                <h3 class="text-xl font-bold text-white mb-4 editing-enabled" data-key="details-title">📊 Dettagli del Progetto</h3>
-                <div class="grid md:grid-cols-2 gap-6">
-                  <div>
-                    <label for="studentsNumber" class="block text-sm font-medium text-gray-300 mb-2">👥 Numero Studenti *</label>
-                    <select id="studentsNumber" name="studentsNumber" required class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent">
-                      <option value="">Seleziona numero</option>
-                      <option value="10-20">10–20</option>
-                      <option value="21-30">21–30</option>
-                      <option value="31-50">31–50</option>
-                      <option value="50+">Più di 50</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label for="classYear" class="block text-sm font-medium text-gray-300 mb-2">🎓 Anno Scolastico *</label>
-                    <select id="classYear" name="classYear" required class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent">
-                      <option value="">Seleziona anno</option>
-                      <option value="terzo">Terzo</option>
-                      <option value="quarto">Quarto</option>
-                      <option value="quinto">Quinto</option>
-                      <option value="misto">Classi Miste</option>
-                    </select>
-                  </div>
-                </div>
-                <div class="mt-6">
-                  <label for="projectPeriod" class="block text-sm font-medium text-gray-300 mb-2">📅 Periodo Preferito *</label>
-                  <select id="projectPeriod" name="projectPeriod" required class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent">
-                    <option value="">Seleziona periodo</option>
-                    <option value="ottobre-dicembre">Ottobre – Dicembre</option>
-                    <option value="gennaio-marzo">Gennaio – Marzo</option>
-                    <option value="aprile-giugno">Aprile – Giugno</option>
-                    <option value="flessibile">Flessibile</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="border-t border-gray-600 pt-6">
-                <label for="motivation" class="block text-sm font-medium text-gray-300 mb-2">💭 Motivazioni e Aspettative *</label>
-                <textarea id="motivation" name="motivation" rows="4" required placeholder="Perché siete interessati al progetto e cosa vi aspettate..." class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-none"></textarea>
-              </div>
-
-              <div class="border-t border-gray-600 pt-6">
-                <label class="flex items-start space-x-3 text-gray-300">
-                  <input type="checkbox" id="privacy" name="privacy" required class="w-5 h-5 text-purple-600 bg-gray-700 border-gray-600 rounded focus:ring-purple-500 mt-1" />
-                  <span class="text-sm">Accetto il trattamento dei dati personali (GDPR) per le finalità del progetto PCTO *</span>
-                </label>
-              </div>
-
-              <div class="text-center pt-6">
-                <button type="submit" class="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-12 py-4 rounded-full text-lg font-semibold hover-lift neon-glow">🚀 Invia Candidatura</button>
-              </div>
-            </form>
-          </div>
-
-          <div class="mt-12 grid md:grid-cols-2 gap-8">
-            <div class="bg-gradient-to-br from-blue-900 to-indigo-900 p-6 rounded-xl">
-              <h3 class="text-xl font-bold text-white mb-4 editing-enabled" data-key="proc-title">📋 Processo di Selezione</h3>
-              <ul class="space-y-2 text-gray-300 text-sm">
-                <li class="editing-enabled" data-key="proc-1">• Valutazione candidature entro 15 giorni</li>
-                <li class="editing-enabled" data-key="proc-2">• Colloquio conoscitivo con il referente</li>
-                <li class="editing-enabled" data-key="proc-3">• Definizione calendario e modalità</li>
-                <li class="editing-enabled" data-key="proc-4">• Avvio del progetto</li>
-              </ul>
-            </div>
-            <div class="bg-gradient-to-br from-green-900 to-teal-900 p-6 rounded-xl">
-              <h3 class="text-xl font-bold text-white mb-4 editing-enabled" data-key="contatti-title">📞 Contatti</h3>
-              <div class="space-y-2 text-gray-300 text-sm">
-                <p class="editing-enabled" data-key="contact-email">📧 Email: pcto@aeroclubao.it</p>
-                <p class="editing-enabled" data-key="contact-phone">📱 Telefono: +39 0165 123456</p>
-                <p class="editing-enabled" data-key="contact-site">🌐 Sito: www.aeroclubao.it</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </section>
-
-    <!-- PROGRAMMA -->
-    <section id="program" class="page">
-      <section class="py-20 px-6">
-        <div class="max-w-6xl mx-auto">
-          <div class="text-center mb-12">
-            <h1 class="text-5xl font-bold mb-4 bg-gradient-to-r from-orange-400 to-red-400 bg-clip-text text-transparent editing-enabled" data-key="prog-title">📅 Programma del Corso (40 ore)</h1>
-            <p class="text-xl text-gray-300 max-w-3xl mx-auto editing-enabled" data-key="prog-subtitle">Il percorso è suddiviso in moduli teorici e attività pratiche, con verifica finale.</p>
-          </div>
-
-          <div class="grid md:grid-cols-2 gap-8">
-            <div class="bg-gradient-to-br from-blue-900 to-indigo-900 p-6 rounded-2xl border border-blue-500/30">
-              <h3 class="text-2xl font-bold text-white mb-2 editing-enabled" data-key="mod1-title">Modulo 1: Introduzione all'Aviazione (4 ore)</h3>
-              <p class="text-gray-300 editing-enabled" data-key="mod1-body">Storia dell'aviazione, classificazione degli aeromobili, normativa di base, sicurezza.</p>
-              <ul class="text-sm text-gray-300 mt-3 space-y-1">
-                <li>• Lezioni frontali e discussione</li>
-                <li>• Materiale: manuale introduttivo</li>
-              </ul>
-            </div>
-
-            <div class="bg-gradient-to-br from-purple-900 to-pink-900 p-6 rounded-2xl border border-purple-500/30">
-              <h3 class="text-2xl font-bold text-white mb-2 editing-enabled" data-key="mod2-title">Modulo 2: Fisica del Volo (12 ore)</h3>
-              <p class="text-gray-300 editing-enabled" data-key="mod2-body">Forze in volo, portanza, resistenza, profili alari; esercitazioni e misure.</p>
-              <ul class="text-sm text-gray-300 mt-3 space-y-1">
-                <li>• Esperimenti pratici in laboratorio</li>
-                <li>• Calcoli di prestazioni</li>
-              </ul>
-            </div>
-
-            <div class="bg-gradient-to-br from-green-900 to-teal-900 p-6 rounded-2xl border border-green-500/30">
-              <h3 class="text-2xl font-bold text-white mb-2 editing-enabled" data-key="mod3-title">Modulo 3: Meteorologia Aeronautica (8 ore)</h3>
-              <p class="text-gray-300 editing-enabled" data-key="mod3-body">Elementi di meteorologia, lettura carte meteo, previsioni e strumenti meteo.</p>
-              <ul class="text-sm text-gray-300 mt-3 space-y-1">
-                <li>• Esercitazioni pratiche con dati reali</li>
-                <li>• Interpretazione di carte sinottiche</li>
-              </ul>
-            </div>
-
-            <div class="bg-gradient-to-br from-amber-800 to-orange-700 p-6 rounded-2xl border border-amber-500/30">
-              <h3 class="text-2xl font-bold text-white mb-2 editing-enabled" data-key="mod4-title">Modulo 4: Tecnica di Pilotaggio e Simulazioni (12 ore)</h3>
-              <p class="text-gray-300 editing-enabled" data-key="mod4-body">Tecniche di pilotaggio, gestione emergenze, uso di simulatori e strumentazione.</p>
-              <ul class="text-sm text-gray-300 mt-3 space-y-1">
-                <li>• Sessioni su simulatore</li>
-                <li>• Valutazione pratica finale</li>
-              </ul>
-            </div>
-          </div>
-
-          <div class="mt-10 text-center">
-            <a href="files/prog-syllabus.pdf" class="inline-block bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold" target="_blank">📥 Scarica il Programma completo (PDF)</a>
-          </div>
-        </div>
-      </section>
-    </section>
-
-    <!-- MEDIA -->
-    <section id="media" class="page">
-      <section class="py-20 px-6">
-        <div class="max-w-7xl mx-auto">
-          <div class="text-center mb-12">
-            <h1 class="text-5xl font-bold mb-4 bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-transparent editing-enabled" data-key="media-title">🎬 Galleria Media</h1>
-            <p class="text-xl text-gray-300 max-w-3xl mx-auto editing-enabled" data-key="media-subtitle">Foto, video e risorse multimediali raccolte durante le attività.</p>
-          </div>
-
-          <div class="grid md:grid-cols-3 gap-6 mb-8" id="mediaGrid">
-            <figure class="bg-gray-800/60 border border-gray-700 rounded-lg overflow-hidden"><img src="media/aliante1.jpg" alt="Aliante in decollo" class="w-full h-44 object-cover cursor-zoom-in" data-full="media/aliante1.jpg"><figcaption class="p-3 text-sm text-gray-300 editing-enabled" data-key="caption1">Aliante – decollo al traino</figcaption></figure>
-            <figure class="bg-gray-800/60 border border-gray-700 rounded-lg overflow-hidden"><img src="media/aliante2.jpg" alt="Termica" class="w-full h-44 object-cover cursor-zoom-in" data-full="media/aliante2.jpg"><figcaption class="p-3 text-sm text-gray-300 editing-enabled" data-key="caption2">Ricerca della termica</figcaption></figure>
-            <figure class="bg-gray-800/60 border border-gray-700 rounded-lg overflow-hidden"><img src="media/aliante3.jpg" alt="Strumentazione" class="w-full h-44 object-cover cursor-zoom-in" data-full="media/aliante3.jpg"><figcaption class="p-3 text-sm text-gray-300 editing-enabled" data-key="caption3">Strumentazione di bordo</figcaption></figure>
-          </div>
-
-          <div class="mb-8">
-            <h2 class="text-2xl font-bold text-white mb-4">Video selezionati</h2>
-            <div class="grid md:grid-cols-2 gap-4">
-              <div class="bg-gray-800/60 p-4 rounded-lg"><div class="aspect-w-16 aspect-h-9"><iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" frameborder="0" allowfullscreen class="w-full h-48 rounded"></iframe></div><p class="text-sm text-gray-300 mt-2 editing-enabled" data-key="video1-caption">Esempio: introduzione alla fisica del volo</p></div>
-              <div class="bg-gray-800/60 p-4 rounded-lg"><div class="aspect-w-16 aspect-h-9"><iframe src="https://www.youtube.com/embed/ysz5S6PUM-U" frameborder="0" allowfullscreen class="w-full h-48 rounded"></iframe></div><p class="text-sm text-gray-300 mt-2 editing-enabled" data-key="video2-caption">Esempio: uso del simulatore</p></div>
-            </div>
-          </div>
-
-          <div class="mt-6 text-sm text-gray-400">
-            <p>Nota per il webmaster: puoi aggiornare i media inserendo link diretti (Drive/Dropbox) nella sezione Webmaster; i contenuti aggiunti saranno visualizzati a tutti quando li salvi centralmente.</p>
-          </div>
-
-          <!-- Lightbox -->
-          <div id="lightbox" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-50 p-4"><img id="lightboxImg" src="" alt="" class="max-h-full max-w-full rounded-lg shadow-2xl"/></div>
-        </div>
-      </section>
-    </section>
-
-    <!-- COMUNICAZIONI -->
-    <section id="communications" class="page">
-      <section class="py-20 px-6">
-        <div class="max-w-6xl mx-auto">
-          <div class="text-center mb-10">
-            <h1 class="text-5xl font-bold mb-4 bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent editing-enabled" data-key="comm-title">📣 Comunicazioni e Avvisi</h1>
-            <p class="text-xl text-gray-300 max-w-3xl mx-auto editing-enabled" data-key="comm-subtitle">Avvisi, scadenze e documentazione ufficiale per le scuole partecipanti.</p>
-          </div>
-
-          <div class="grid md:grid-cols-2 gap-8 mb-10">
-            <div class="bg-gray-800/60 p-6 rounded-lg border border-gray-700">
-              <h3 class="text-xl font-bold text-white mb-3 editing-enabled" data-key="comm-latest-title">Ultimi avvisi</h3>
-              <ul id="comm-list" class="space-y-3 text-gray-300">
-                <li class="editing-enabled" data-key="comm-1">• 2025-09-15 — Pubblicazione bando PCTO (scadenza candidature: 2025-10-15)</li>
-                <li class="editing-enabled" data-key="comm-2">• 2025-10-01 — Calendario incontri pubblicato (prima sessione: 2025-10-20)</li>
-                <li class="editing-enabled" data-key="comm-3">• 2025-10-05 — Distribuzione materiali preparatori</li>
-              </ul>
-            </div>
-
-            <div class="bg-gray-800/60 p-6 rounded-lg border border-gray-700">
-              <h3 class="text-xl font-bold text-white mb-3 editing-enabled" data-key="comm-docs-title">Documenti utili</h3>
-              <ul class="text-gray-300 space-y-2">
-                <li><a href="https://docs.google.com/presentation/d/1LFPkYlG9QngPirPBV_OjUTmd__fDtknk/edit?usp=sharing&ouid=112557189176544510873&rtpof=true&sd=true" class="text-blue-300 underline" target="_blank">📄 Bando PCTO (PDF)</a></li>
-                <li><a href="files/calendario-incontri.pdf" class="text-blue-300 underline" target="_blank">📅 Calendario Incontri (PDF)</a></li>
-                <li><a href="files/checklist-docs.docx" class="text-blue-300 underline" target="_blank">📋 Checklist documenti (DOCX)</a></li>
-              </ul>
-            </div>
-          </div>
-
-          <div class="bg-gradient-to-br from-gray-900 to-gray-800 p-6 rounded-lg text-gray-300">
-            <h4 class="font-bold mb-3 editing-enabled" data-key="comm-subscribe-title">Iscriviti per aggiornamenti</h4>
-            <p class="mb-3 text-sm">Inserisci la tua email per ricevere notifiche via email (nota: in questa demo la mail viene memorizzata localmente nel browser).</p>
-            <div class="flex gap-3 max-w-md">
-              <input id="commEmail" type="email" placeholder="tuo@email.scuola.it" class="flex-1 px-3 py-2 rounded bg-gray-700 text-white" />
-              <button id="commSubscribe" class="px-4 py-2 rounded bg-blue-600 hover:bg-blue-700">Iscriviti</button>
-            </div>
-            <div id="commFeedback" class="text-sm mt-3 text-green-400 hidden"></div>
-          </div>
-        </div>
-      </section>
-    </section>
-
-    <!-- WEBMASTER -->
-    <section id="webmaster" class="page">
-      <section class="py-16 px-6">
-        <div class="max-w-6xl mx-auto">
-          <div class="text-center mb-8">
-            <h1 class="text-4xl font-bold mb-2 bg-gradient-to-r from-yellow-400 to-red-400 bg-clip-text text-transparent">Webmaster</h1>
-            <p class="text-gray-300">Area riservata al webmaster. Contatto: <strong>debora.lonardi@scuola.istruzione.it</strong></p>
-            <p class="text-sm text-gray-400 mt-4">I controlli per editing (✏️ Modalità editing / 💾 Salva / 🧹 Ripristina) sono disponibili solo in questa pagina.</p>
-          </div>
-
-          <div class="bg-gray-800/60 p-6 rounded-lg">
-            <h3 class="font-bold text-lg text-white mb-4">Gestione Media & Materiali</h3>
-            <p class="text-sm text-gray-300 mb-3">Nel pannello qui sotto puoi incollare link Drive/Dropbox per i materiali; quando li salvi verranno resi disponibili nelle pagine corrispondenti.</p>
-            <!-- Simple panel (kept minimal because storage is local) -->
-            <div class="grid md:grid-cols-3 gap-4">
-              <div>
-                <input id="web_img_url" class="w-full px-3 py-2 rounded bg-gray-700 text-white" placeholder="Link immagine / media" />
-                <input id="web_img_title" class="w-full mt-2 px-3 py-2 rounded bg-gray-700 text-white" placeholder="Titolo (opzionale)" />
-                <button id="web_add_image" class="mt-2 w-full px-3 py-2 rounded bg-blue-600 hover:bg-blue-700">Aggiungi immagine (in pagina Media)</button>
-              </div>
-              <div>
-                <input id="web_vid_url" class="w-full px-3 py-2 rounded bg-gray-700 text-white" placeholder="Link video (YouTube o file)" />
-                <input id="web_vid_title" class="w-full mt-2 px-3 py-2 rounded bg-gray-700 text-white" placeholder="Titolo (opzionale)" />
-                <button id="web_add_video" class="mt-2 w-full px-3 py-2 rounded bg-green-600 hover:bg-green-700">Aggiungi video</button>
-              </div>
-              <div>
-                <input id="web_mat_url" class="w-full px-3 py-2 rounded bg-gray-700 text-white" placeholder="Link materiale (PDF)" />
-                <input id="web_mat_title" class="w-full mt-2 px-3 py-2 rounded bg-gray-700 text-white" placeholder="Titolo (opzionale)" />
-                <button id="web_add_material" class="mt-2 w-full px-3 py-2 rounded bg-indigo-600 hover:bg-indigo-700">Aggiungi materiale</button>
-              </div>
-            </div>
-            <p class="text-xs text-gray-400 mt-3">Nota: in questa versione demo i nuovi media/materiali vengono aggiunti dinamicamente nella pagina corrente ma non vengono salvati centralmente (serve backend per persistenza server-side).</p>
-          </div>
-        </div>
-      </section>
-    </section>
-
-  </main>
 
   <script>
-    // ===== Navigation / SPA =====
-    function setActivePage(id) {
-      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      const page = document.getElementById(id) || document.getElementById('home');
-      page.classList.add('active');
-      document.querySelectorAll('.nav-link').forEach(a => {
-        a.classList.toggle('active', a.getAttribute('data-page') === id);
+    const MISSIONS = [
+      {
+        id: 'voci-dal-territorio',
+        title: 'Voci dal Territorio',
+        tool: 'NotebookLM',
+        time: '12–15 minuti',
+        icon: '🎙️',
+        gradient: 'from-indigo-600 to-blue-600',
+        chip: 'bg-indigo-50 text-indigo-700',
+        dot: 'bg-indigo-500',
+        competenza: 'Sintesi di una fonte primaria + comunicazione tramite audio narrativo.',
+        trasferibilita: 'Far fotografare agli studenti una fonte (storica, scientifica, letteraria) e trasformarla in un podcast a due voci — riutilizzabile su qualunque materia.',
+        attenzione: 'Se il link resta su "Limitato", chi clicca vedrà una richiesta di accesso invece del podcast — controllare SEMPRE questo passaggio. Verificare che Sites e Drive siano aperti con lo stesso account Google. Se il file .wav desse problemi di anteprima, convertirlo in .mp3.',
+        steps: [
+          'Scegli una fonte sul posto: foto di un pannello informativo, foto di un oggetto/opera con relativa scheda, o appunti presi ascoltando una spiegazione.',
+          'Vai su notebooklm.google.com, accedi con il tuo account Google.',
+          'Crea un nuovo notebook (o usa quello già pronto per il gruppo).',
+          'Clicca "Aggiungi fonte" e carica la foto o incolla il testo scelto.',
+          'Nel pannello "Studio", vai su "Audio Overview" e clicca "Genera".',
+          '(Facoltativo) Prima di generare, aggiungi un\'istruzione di focus, es: "Spiegalo come se lo raccontassi a uno studente di terza media, tono curioso".',
+          'Attendi 1-2 minuti, ascolta il risultato.',
+          'Clicca sui tre puntini accanto al player → Scarica → ottieni un file audio (.wav).',
+          'Carica il file audio su Google Drive.',
+          'Clic destro sul file → Condividi → cambia da "Limitato" a "Chiunque abbia il link" (Visualizzatore) → copia il link.',
+          'Vai sulla pagina "Podcast" del Sites. Inserisci un\'immagine o un pulsante.',
+          'Seleziona l\'immagine/pulsante → icona "link" → incolla il link di Drive.',
+          'Il click sull\'immagine/pulsante aprirà il podcast del gruppo, aggiunto accanto a quelli degli altri.'
+        ]
+      },
+      {
+        id: 'scatto-che-racconta',
+        title: 'Lo Scatto che Racconta',
+        tool: 'Canva + Gemini',
+        time: '10–12 minuti',
+        icon: '📸',
+        gradient: 'from-rose-500 to-pink-600',
+        chip: 'bg-rose-50 text-rose-700',
+        dot: 'bg-rose-500',
+        competenza: 'Sintesi visiva e verbale in un formato breve, comunicazione efficace in spazi ridotti, collaborazione nella scelta della didascalia.',
+        trasferibilita: 'Far raccontare agli studenti un concetto o un momento in un reel di pochi secondi, con foto e didascalia in prima persona — riusabile su qualunque materia.',
+        attenzione: 'Scegliere in anticipo un template con pochi slot semplici. Verificare tipo di ogni slot (foto/video) prima di sostituire. Aspettare il bordo di evidenziazione prima di rilasciare il trascinamento, altrimenti la sostituzione è parziale.',
+        steps: [
+          'Scatta 3 foto (o video brevi) di un soggetto scelto sul posto.',
+          'Genera con Gemini 2-3 didascalie brevi (max 8 parole) in prima persona, tono a scelta, allegando una foto.',
+          'Su Canva, scegli un template semplice, con pochi slot ben distinti nel design centrale (evitare template con molte scene in timeline).',
+          'Carica le tue foto in "Caricamenti" (pannello a sinistra).',
+          'Sostituzione degli slot: trascina la tua foto direttamente sopra il riquadro grande al centro (il canvas), non sulla timeline in basso. Aspetta che appaia un bordo/evidenziazione colorata attorno all\'immagine esistente prima di rilasciare il mouse. Verifica sempre il tipo di contenuto di ogni slot (foto/video) prima di sostituire. Ripeti per tutti gli slot presenti.',
+          'Incolla la didascalia scelta come testo sovrimpresso.',
+          'In Canva, clicca Condividi → "Codice di incorporamento" (è un codice HTML) → seleziona la prima opzione e copia il codice.',
+          'Vai sulla pagina "Reel" del Sites → Inserisci → Incorpora → incolla il codice.'
+        ]
+      },
+      {
+        id: 'creative-idea-board',
+        title: 'Creative Idea Board',
+        tool: 'Canva Whiteboard',
+        time: '10–15 minuti (poi resta aperta e aggiornabile)',
+        icon: '🗂️',
+        gradient: 'from-emerald-500 to-teal-600',
+        chip: 'bg-emerald-50 text-emerald-700',
+        dot: 'bg-emerald-500',
+        competenza: 'Riflessione critica condivisa e sintesi rapida di feedback in forma visiva (metodo post-it/mapping collaborativo).',
+        trasferibilita: 'Ottimo format per un brainstorming di classe in tempo reale, raccolta feedback su un progetto, autovalutazione post-attività con post-it colorati digitali.',
+        attenzione: 'Una volta incorporata in Sites, la board si aggiorna automaticamente ogni volta che qualcuno la modifica — basta ricaricare la pagina, non serve rigenerare il codice di embed ogni volta. Verificare i permessi di condivisione (accesso in modifica) per chi deve poter scrivere.',
+        steps: [
+          'Apri Canva, nella barra di ricerca digita "Lavagna online" (whiteboard).',
+          'Scegli un modello tra quelli proposti ed entra nel progetto.',
+          'In alto, clicca Condividi per invitare gli altri membri del gruppo a collaborare in tempo reale (link impostato su "può modificare").',
+          'Organizza la lavagna in sezioni/domande guida, ad esempio: "Cosa ti è piaciuto di più?", "Cosa modificheresti?", "Cosa vorresti approfondire in futuro?".',
+          'Ognuno aggiunge i propri pensieri con foglietti adesivi colorati: verde per commenti positivi, rosso per suggerimenti o criticità.',
+          'Quando pronta (anche solo in parte), vai su Condividi → Altro → Incorpora, copia il codice HTML.',
+          'Su Sites, vai sulla pagina dedicata → Inserisci → Incorpora → incolla il codice HTML.'
+        ]
+      },
+      {
+        id: 'regista-digitale',
+        title: 'Il Regista Digitale',
+        tool: 'Canva AI',
+        time: '8–10 minuti',
+        icon: '🎬',
+        gradient: 'from-amber-500 to-orange-600',
+        chip: 'bg-amber-50 text-amber-700',
+        dot: 'bg-amber-500',
+        competenza: 'Utilizzo di un prompt testuale per guidare una generazione AI mirata; distinzione tra documentare un dato reale e generare uno scenario immaginato.',
+        trasferibilita: 'Far animare agli studenti una foto/immagine per mostrare un fenomeno in movimento (una reazione chimica, un evento storico, un ciclo naturale).',
+        attenzione: 'Se il caricamento/copia del codice da telefono risulta scomodo: invia il codice HTML a te stesso via email (o scrivilo in una nota/file) e completalo più tardi da un computer. Verificare che il piano Canva includa Canva AI per la generazione video (Pro/Team/Education con crediti AI).',
+        steps: [
+          'Scatta una foto con un buon potenziale di movimento (tessuti, acqua, foglie, luce, gente che cammina).',
+          'Apri Canva → nella barra laterale cerca "Canva AI" e aprilo.',
+          'Scrivi nella chat: "Voglio creare un progetto che parte da un\'immagine e la animi in un breve video".',
+          'Quando richiesto, carica la foto appena scattata.',
+          'Canva AI genera il video: guardalo, e se non convince chiedi una variazione nella stessa chat.',
+          'Una volta soddisfatti, apri il video e clicca Condividi.',
+          'Scegli Codice di incorporamento (è un codice HTML) → seleziona la prima opzione → copia il codice.',
+          'Vai sulla pagina "Video" del Sites → Inserisci → Incorpora → incolla il codice HTML.'
+        ]
+      }
+    ];
+
+    let currentIndex = 0;
+
+    function renderHomeList() {
+      const wrap = document.getElementById('missionListWrap');
+      wrap.innerHTML = MISSIONS.map((m, i) => `
+        <button data-goto="${i}" class="w-full text-left bg-white border border-slate-200 rounded-2xl p-4 flex items-center gap-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+          <div class="w-14 h-14 shrink-0 rounded-xl bg-gradient-to-br ${m.gradient} flex items-center justify-center text-2xl">${m.icon}</div>
+          <div class="min-w-0 flex-1">
+            <h3 class="font-bold text-slate-800 text-base leading-snug">${m.title}</h3>
+            <div class="flex flex-wrap gap-1.5 mt-1.5">
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${m.chip}">${m.tool}</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">⏱ ${m.time}</span>
+            </div>
+          </div>
+          <span class="text-slate-300 text-xl shrink-0">›</span>
+        </button>
+      `).join('');
+      wrap.querySelectorAll('[data-goto]').forEach(btn => {
+        btn.addEventListener('click', () => showMission(parseInt(btn.getAttribute('data-goto'), 10)));
       });
-      if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
-      const toolbar = document.getElementById('toolbarActions');
-      if (toolbar) toolbar.classList.toggle('hidden', id !== 'webmaster');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+
+    function calloutBlock(icon, label, text, borderColor, bgColor, textColor) {
+      return `
+        <div class="rounded-2xl border ${borderColor} ${bgColor} p-4">
+          <p class="text-xs font-bold uppercase tracking-wide ${textColor} mb-1.5 flex items-center gap-1.5">${icon} ${label}</p>
+          <p class="text-sm text-slate-700">${text}</p>
+        </div>`;
+    }
+
+    function showMission(index) {
+      currentIndex = index;
+      const m = MISSIONS[index];
+
+      document.getElementById('missionHeader').className =
+        `shrink-0 text-white px-5 pt-6 pb-5 relative overflow-hidden bg-gradient-to-br ${m.gradient}`;
+      document.getElementById('missionIcon').textContent = m.icon;
+      document.getElementById('missionTitle').textContent = m.title;
+      document.getElementById('missionTool').textContent = m.tool;
+      document.getElementById('missionTime').textContent = '⏱ ' + m.time;
+      document.getElementById('missionProgress').textContent = `Missione ${index + 1} di ${MISSIONS.length}`;
+
+      const stepsHtml = m.steps.map((s, i) => `
+        <li class="flex gap-3 items-start">
+          <span class="w-6 h-6 shrink-0 rounded-full ${m.dot} text-white text-xs font-bold flex items-center justify-center mt-0.5">${i + 1}</span>
+          <span class="text-sm text-slate-700 leading-relaxed">${s}</span>
+        </li>`).join('');
+
+      document.getElementById('missionBody').innerHTML = `
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wide text-slate-400 mb-2">📝 Istruzioni</p>
+          <ul class="space-y-3 list-none pl-0">${stepsHtml}</ul>
+        </div>
+        ${calloutBlock('⚠️', 'Attenzione a', m.attenzione, 'border-amber-200', 'bg-amber-50', 'text-amber-700')}
+        ${calloutBlock('🏫', 'Trasferibilità in classe', m.trasferibilita, 'border-sky-200', 'bg-sky-50', 'text-sky-700')}
+        ${calloutBlock('🎯', 'Competenza allenata', m.competenza, 'border-violet-200', 'bg-violet-50', 'text-violet-700')}
+      `;
+
+      document.querySelectorAll('#page-mission [data-action="prev"]').forEach(b => b.disabled = index === 0);
+      document.querySelectorAll('#page-mission [data-action="next"]').forEach(b => {
+        b.disabled = index === MISSIONS.length - 1;
+        b.textContent = index === MISSIONS.length - 1 ? 'Ultima ✓' : 'Successiva ›';
+      });
+
+      document.getElementById('page-home').classList.remove('active');
+      document.getElementById('page-mission').classList.add('active');
+      document.getElementById('missionBody').scrollTop = 0;
+      location.hash = '#' + m.id;
+    }
+
+    function showHome() {
+      document.getElementById('page-mission').classList.remove('active');
+      document.getElementById('page-home').classList.add('active');
+      location.hash = '#home';
+    }
+
     function initNav() {
-      document.querySelectorAll('.nav-link').forEach(a => {
-        a.addEventListener('click', (e) => {
-          const id = a.getAttribute('data-page');
-          if (!id) return; // external link (e.g. missioni.html): let the browser navigate normally
-          e.preventDefault();
-          setActivePage(id);
-          const mm = document.getElementById('mobileMenu');
-          mm.classList.remove('open');
-          mm.setAttribute('aria-hidden','true');
-        });
-      });
-      const start = (location.hash || '#home').replace('#','');
-      setActivePage(start);
-    }
-    function initMobileMenu(){
-      const btn = document.getElementById('mobileMenuBtn');
-      const menu = document.getElementById('mobileMenu');
-      btn.addEventListener('click', ()=> {
-        const open = menu.classList.toggle('open');
-        menu.setAttribute('aria-hidden', String(!open));
-      });
+      document.querySelectorAll('[data-action="home"]').forEach(b => b.addEventListener('click', showHome));
+      document.querySelectorAll('[data-action="prev"]').forEach(b => b.addEventListener('click', () => {
+        if (currentIndex > 0) showMission(currentIndex - 1);
+      }));
+      document.querySelectorAll('[data-action="next"]').forEach(b => b.addEventListener('click', () => {
+        if (currentIndex < MISSIONS.length - 1) showMission(currentIndex + 1);
+      }));
     }
 
-    // ===== Editing in-place =====
-    let editing = false;
-    function applyEditable(enabled){
-      const nodes = document.querySelectorAll('.editing-enabled');
-      nodes.forEach(n => {
-        const tag = n.tagName.toLowerCase();
-        const forbidden = ['a','button','input','select','textarea','svg','iframe'];
-        if (forbidden.includes(tag)) return;
-        if (enabled) n.setAttribute('contenteditable','true'); else n.removeAttribute('contenteditable');
-      });
-      const b = document.getElementById('editBanner');
-      if (b) b.classList.toggle('hidden', !enabled);
-      document.querySelectorAll('.editing-controls').forEach(ctrl => ctrl.classList.toggle('visible', Boolean(enabled)));
-    }
-    function initEditingToolbar(){
-      const toggle = document.getElementById('toggleEdit');
-      const save = document.getElementById('saveEdits');
-      const clear = document.getElementById('clearEdits');
-      const EDIT_CODE = 'ACAO-Edit-2025';
-      const EDIT_KEY  = 'pctosite_editor';
-      function isUnlocked(){ return sessionStorage.getItem(EDIT_KEY) === '1'; }
-      if (toggle) toggle.addEventListener('click', ()=> {
-        if (!isUnlocked()){
-          const code = prompt('Inserisci il codice per attivare la Modalità Editing:');
-          if (code === null) return;
-          if (code !== EDIT_CODE) { alert('Codice errato'); return; }
-          sessionStorage.setItem(EDIT_KEY, '1');
-        }
-        editing = !editing;
-        applyEditable(editing);
-      });
-      if (save) save.addEventListener('click', ()=>{
-        const data = {};
-        document.querySelectorAll('.editing-enabled[data-key]').forEach(el=>{
-          data[el.getAttribute('data-key')] = el.innerHTML.trim();
-        });
-        localStorage.setItem('pctosite_edits', JSON.stringify(data));
-        alert('Contenuti salvati nel browser.');
-      });
-      if (clear) clear.addEventListener('click', ()=>{
-        if (confirm('Ripristinare i testi originali?')){
-          localStorage.removeItem('pctosite_edits');
-          location.reload();
-        }
-      });
-      const saved = localStorage.getItem('pctosite_edits');
-      if (saved){
-        try {
-          const data = JSON.parse(saved);
-          Object.entries(data).forEach(([k,v])=>{
-            const el = document.querySelector(`[data-key="${k}"]`);
-            if (el) el.innerHTML = v;
-          });
-        } catch(e){ console.warn('Salvataggio non valido'); }
-      }
-    }
-
-    // ===== Material links (localStorage) =====
-    const MATERIALS_KEY = 'pctosite_material_links';
-    function driveShareToDirect(url){
-      if (!url) return url;
-      const re1 = /\/d\/([a-zA-Z0-9_-]+)/;
-      const re2 = /id=([a-zA-Z0-9_-]+)/;
-      let m = url.match(re1);
-      if (!m) m = url.match(re2);
-      if (m && m[1]) return 'https://drive.google.com/uc?export=download&id=' + m[1];
-      if (url.includes('dropbox.com')) return url.replace('?dl=0','?dl=1');
-      return url;
-    }
-    function loadMaterialLinks(){ try { const raw = localStorage.getItem(MATERIALS_KEY); return raw ? JSON.parse(raw) : {}; } catch(e){ return {}; } }
-    function saveMaterialLinks(obj){ localStorage.setItem(MATERIALS_KEY, JSON.stringify(obj)); }
-    function setMaterialLink(key, url){
-      const obj = loadMaterialLinks();
-      if (!url) delete obj[key]; else obj[key] = url;
-      saveMaterialLinks(obj);
-      applyMaterialLinkToDOM(key, url);
-    }
-    function applyMaterialLinkToDOM(key, url){
-      const anchor = document.getElementById(key + '-download') || document.querySelector(`[data-material="${key}"] .material-download`);
-      if (!anchor) return;
-      if (url) { anchor.href = url; anchor.setAttribute('target','_blank'); anchor.setAttribute('rel','noopener'); }
-      else {
-        const defaults = {'m1': 'files/manuale-aerodinamica.pdf','m2':'files/calcoli-volo.xlsx','m3':'files/video-lezioni.zip'};
-        if (defaults[key]) { anchor.href = defaults[key]; anchor.removeAttribute('target'); anchor.removeAttribute('rel'); } else anchor.removeAttribute('href');
-      }
-    }
-    function applyAllMaterialLinks(){
-      const obj = loadMaterialLinks();
-      ['m1','m2','m3'].forEach(k => { const url = obj[k]; if (url) applyMaterialLinkToDOM(k, url); });
-      Object.entries(obj).forEach(([k,v])=>{ const input = document.getElementById(k + '-url'); if (input) input.value = v; });
-    }
-    function initMaterialControls(){
-      document.querySelectorAll('[data-action="save-link"]').forEach(btn=>{
-        btn.addEventListener('click', ()=>{
-          const key = btn.getAttribute('data-material');
-          const input = document.getElementById(key + '-url');
-          if (!input) return;
-          const raw = input.value.trim();
-          if (!raw) return alert('Inserisci un URL valido');
-          const direct = driveShareToDirect(raw);
-          setMaterialLink(key, direct);
-          alert('Link salvato per ' + key);
-        });
-      });
-      document.querySelectorAll('[data-action="clear-link"]').forEach(btn=>{
-        btn.addEventListener('click', ()=>{
-          const key = btn.getAttribute('data-material');
-          const input = document.getElementById(key + '-url');
-          if (input) input.value = '';
-          setMaterialLink(key, null);
-          alert('Link rimosso per ' + key);
-        });
-      });
-    }
-
-    // ===== Communications subscribe (local demo) =====
-    function initCommunications(){
-      const btn = document.getElementById('commSubscribe');
-      const emailInput = document.getElementById('commEmail');
-      const feedback = document.getElementById('commFeedback');
-      btn?.addEventListener('click', ()=>{
-        const email = emailInput.value.trim();
-        if (!email || !email.includes('@')) return alert('Inserisci una email valida');
-        let list = [];
-        try { list = JSON.parse(localStorage.getItem('pctosite_subscribers') || '[]'); } catch(e){ list = []; }
-        if (!list.includes(email)) { list.push(email); localStorage.setItem('pctosite_subscribers', JSON.stringify(list)); }
-        feedback.textContent = 'Grazie — email salvata localmente (demo).';
-        feedback.classList.remove('hidden');
-        setTimeout(()=> feedback.classList.add('hidden'), 4000);
-      });
-    }
-
-    // ===== Lightbox =====
-    function initLightbox(){
-      const lb = document.getElementById('lightbox');
-      const lbImg = document.getElementById('lightboxImg');
-      document.querySelectorAll('#mediaGrid img').forEach(img=>{
-        img.addEventListener('click', ()=>{
-          lbImg.src = img.getAttribute('data-full') || img.src;
-          lb.classList.remove('hidden'); lb.classList.add('flex');
-        });
-      });
-      if (lb) {
-        lb.addEventListener('click', ()=>{ lb.classList.add('hidden'); lb.classList.remove('flex'); const lbImg = document.getElementById('lightboxImg'); if (lbImg) lbImg.src = ''; });
-        document.addEventListener('keydown', (e)=>{ if (e.key==='Escape') lb.click(); });
-      }
-    }
-
-    // ===== Simple webmaster adders (client only) =====
-    function initWebmasterAdders(){
-      document.getElementById('web_add_image')?.addEventListener('click', ()=>{
-        const url = document.getElementById('web_img_url').value.trim();
-        const title = document.getElementById('web_img_title').value.trim();
-        if (!url) return alert('Inserisci un URL immagine');
-        const grid = document.getElementById('mediaGrid');
-        if (!grid) return alert('Galleria non trovata');
-        const fig = document.createElement('figure');
-        fig.className = 'bg-gray-800/60 border border-gray-700 rounded-lg overflow-hidden';
-        fig.innerHTML = `<img src="${url}" alt="${title||''}" class="w-full h-44 object-cover cursor-zoom-in" data-full="${url}"><figcaption class="p-3 text-sm text-gray-300">${title||''}</figcaption>`;
-        grid.prepend(fig);
-        initLightbox(); // reattach
-        alert('Immagine aggiunta (client-side)');
-      });
-      document.getElementById('web_add_video')?.addEventListener('click', ()=>{
-        const url = document.getElementById('web_vid_url').value.trim();
-        const title = document.getElementById('web_vid_title').value.trim();
-        if (!url) return alert('Inserisci un URL video');
-        const parent = document.querySelector('#media .max-w-7xl');
-        if (!parent) return alert('Sezione media non trovata');
-        const node = document.createElement('div');
-        node.className = 'bg-gray-800/60 p-4 rounded-lg mb-4';
-        if (/youtube\.com|youtu\.be/.test(url)) {
-          const embed = url.replace('watch?v=','embed/').replace('youtu.be/','youtube.com/embed/');
-          node.innerHTML = `<div class="aspect-w-16 aspect-h-9"><iframe src="${embed}" frameborder="0" allowfullscreen class="w-full h-48 rounded"></iframe></div><div class="p-2 text-sm text-gray-300">${title||''}</div>`;
-        } else {
-          node.innerHTML = `<div class="text-sm text-gray-200 mb-2">${title||'Video'}</div><a href="${url}" target="_blank" class="text-sm text-blue-300 underline break-all">${url}</a>`;
-        }
-        parent.prepend(node);
-        alert('Video aggiunto (client-side)');
-      });
-      document.getElementById('web_add_material')?.addEventListener('click', ()=>{
-        const url = document.getElementById('web_mat_url').value.trim();
-        const title = document.getElementById('web_mat_title').value.trim();
-        if (!url) return alert('Inserisci un URL materiale');
-        const grid = document.getElementById('materialsGrid');
-        if (!grid) return alert('Sezione materiali non trovata');
-        const card = document.createElement('div');
-        card.className = 'bg-gradient-to-br from-gray-800 to-gray-900 p-6 rounded-2xl hover-lift border border-gray-700/30';
-        card.innerHTML = `<h3 class="text-2xl font-bold text-white mb-2">${title || 'Materiale'}</h3><a href="${url}" target="_blank" class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white py-3 px-4 rounded-lg font-semibold text-center">📥 Apri / Scarica</a>`;
-        grid.prepend(card);
-        alert('Materiale aggiunto (client-side)');
-      });
-    }
-
-    // ===== Init all =====
-    document.addEventListener('DOMContentLoaded', ()=>{
+    document.addEventListener('DOMContentLoaded', () => {
+      renderHomeList();
       initNav();
-      initMobileMenu();
-      initEditingToolbar();
-      applyEditable(false);
-      initLightbox();
-      initMaterialControls();
-      applyAllMaterialLinks();
-      initCommunications();
-      initWebmasterAdders();
-
-      // hide toolbar unless #webmaster
-      const start = (location.hash || '#home').replace('#','');
-      const toolbar = document.getElementById('toolbarActions');
-      if (toolbar) toolbar.classList.toggle('hidden', start !== 'webmaster');
+      const hash = location.hash.replace('#', '');
+      const foundIndex = MISSIONS.findIndex(m => m.id === hash);
+      if (foundIndex >= 0) showMission(foundIndex); else showHome();
     });
+
+    // ===== Installazione come app (PWA) =====
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('installBtn');
+      if (btn) btn.classList.remove('hidden');
+    });
+    document.getElementById('installBtn')?.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById('installBtn')?.classList.add('hidden');
+    });
+    window.addEventListener('appinstalled', () => {
+      document.getElementById('installBtn')?.classList.add('hidden');
+    });
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>

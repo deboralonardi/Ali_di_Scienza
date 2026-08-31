@@ -1,8 +1,8 @@
 {
   "name": "Missioni sul Campo",
   "short_name": "Missioni",
-  "description": "Missioni digitali per la didattica in campo — Ali di Scienza",
-  "start_url": "missioni.html",
+  "description": "Missioni digitali per la didattica in campo",
+  "start_url": "index.html",
   "scope": ".",
   "id": "missioni-sul-campo",
   "display": "standalone",

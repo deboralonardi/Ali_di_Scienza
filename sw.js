@@ -1,6 +1,6 @@
-const CACHE_NAME = 'missioni-v1';
+const CACHE_NAME = 'missioni-v2';
 const ASSETS = [
-  'missioni.html',
+  'index.html',
   'manifest.json',
   'icons/icon-192.png',
   'icons/icon-512.png',
