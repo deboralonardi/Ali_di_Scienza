@@ -80,6 +80,8 @@
 
       <footer class="shrink-0 safe-bottom-lg px-5 pt-3 bg-white border-t border-slate-200 text-center">
         <p class="text-xs text-slate-400">Scorri e scegli la tua missione ✨</p>
+        <button id="exitBtn" type="button" class="mt-2 text-xs font-semibold text-slate-400 hover:text-slate-600 inline-flex items-center gap-1">✕ Esci</button>
+        <p id="exitHint" class="hidden text-[10px] text-slate-300 mt-1">Chiudi l'app dal tasto home del telefono</p>
         <p class="text-[10px] text-slate-300 mt-1">Creator: Debora Lonardi</p>
       </footer>
     </section>
@@ -281,11 +283,7 @@
         ${calloutBlock('⚠️', 'Attenzione a', m.attenzione, 'border-amber-200', 'bg-amber-50', 'text-amber-700')}
         ${calloutBlock('🏫', 'Trasferibilità in classe', m.trasferibilita, 'border-sky-200', 'bg-sky-50', 'text-sky-700')}
         ${calloutBlock('🎯', 'Competenza allenata', m.competenza, 'border-violet-200', 'bg-violet-50', 'text-violet-700')}
-        <div class="pt-1 text-center">
-          <button type="button" data-action="close-mission" class="text-xs font-medium text-slate-400 hover:text-slate-600 inline-flex items-center gap-1">✕ Chiudi missione</button>
-        </div>
       `;
-      document.getElementById('missionBody').querySelector('[data-action="close-mission"]')?.addEventListener('click', showHome);
 
       document.querySelectorAll('#page-mission [data-action="prev"]').forEach(b => b.disabled = index === 0);
       document.querySelectorAll('#page-mission [data-action="next"]').forEach(b => {
@@ -321,6 +319,14 @@
       const hash = location.hash.replace('#', '');
       const foundIndex = MISSIONS.findIndex(m => m.id === hash);
       if (foundIndex >= 0) showMission(foundIndex); else showHome();
+    });
+
+    // ===== Uscita dall'app =====
+    document.getElementById('exitBtn')?.addEventListener('click', () => {
+      window.close();
+      setTimeout(() => {
+        document.getElementById('exitHint')?.classList.remove('hidden');
+      }, 350);
     });
 
     // ===== Installazione come app (PWA) =====
