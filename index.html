@@ -80,6 +80,7 @@
           <a href="#program" class="nav-link text-gray-300 hover:text-blue-400" data-page="program">Programma</a>
           <a href="#media" class="nav-link text-gray-300 hover:text-blue-400" data-page="media">Media</a>
           <a href="#communications" class="nav-link text-gray-300 hover:text-blue-400" data-page="communications">Comunicazioni</a>
+          <a href="missioni.html" class="nav-link text-gray-300 hover:text-blue-400">🎯 Missioni</a>
           <a href="#webmaster" class="nav-link text-gray-300 hover:text-blue-400" data-page="webmaster">Webmaster</a>
         </div>
 
@@ -97,6 +98,7 @@
           <a href="#program" class="nav-link text-gray-300 hover:text-blue-400 py-2" data-page="program">Programma</a>
           <a href="#media" class="nav-link text-gray-300 hover:text-blue-400 py-2" data-page="media">Media</a>
           <a href="#communications" class="nav-link text-gray-300 hover:text-blue-400 py-2" data-page="communications">Comunicazioni</a>
+          <a href="missioni.html" class="nav-link text-gray-300 hover:text-blue-400 py-2">🎯 Missioni</a>
           <a href="#webmaster" class="nav-link text-gray-300 hover:text-blue-400 py-2" data-page="webmaster">Webmaster</a>
         </div>
       </div>
@@ -582,8 +584,9 @@
     function initNav() {
       document.querySelectorAll('.nav-link').forEach(a => {
         a.addEventListener('click', (e) => {
-          e.preventDefault();
           const id = a.getAttribute('data-page');
+          if (!id) return; // external link (e.g. missioni.html): let the browser navigate normally
+          e.preventDefault();
           setActivePage(id);
           const mm = document.getElementById('mobileMenu');
           mm.classList.remove('open');
