@@ -80,10 +80,6 @@
 
       <footer class="shrink-0 safe-bottom-lg px-5 pt-3 bg-white border-t border-slate-200 text-center">
         <p class="text-xs text-slate-400">Scorri e scegli la tua missione ✨</p>
-        <div class="exit-block mt-2">
-          <button type="button" data-action="exit" class="text-xs font-semibold text-slate-400 hover:text-slate-600 inline-flex items-center gap-1">✕ Esci</button>
-          <p class="exit-hint hidden text-[10px] text-slate-300 mt-1">Chiudi l'app dal tasto home del telefono</p>
-        </div>
         <p class="text-[10px] text-slate-300 mt-1">Creator: Debora Lonardi</p>
       </footer>
     </section>
@@ -285,10 +281,6 @@
         ${calloutBlock('⚠️', 'Attenzione a', m.attenzione, 'border-amber-200', 'bg-amber-50', 'text-amber-700')}
         ${calloutBlock('🏫', 'Trasferibilità in classe', m.trasferibilita, 'border-sky-200', 'bg-sky-50', 'text-sky-700')}
         ${calloutBlock('🎯', 'Competenza allenata', m.competenza, 'border-violet-200', 'bg-violet-50', 'text-violet-700')}
-        <div class="exit-block pt-1 text-center">
-          <button type="button" data-action="exit" class="text-xs font-semibold text-slate-400 hover:text-slate-600 inline-flex items-center gap-1">✕ Esci</button>
-          <p class="exit-hint hidden text-[10px] text-slate-300 mt-1">Chiudi l'app dal tasto home del telefono</p>
-        </div>
       `;
 
       document.querySelectorAll('#page-mission [data-action="prev"]').forEach(b => b.disabled = index === 0);
@@ -325,16 +317,6 @@
       const hash = location.hash.replace('#', '');
       const foundIndex = MISSIONS.findIndex(m => m.id === hash);
       if (foundIndex >= 0) showMission(foundIndex); else showHome();
-    });
-
-    // ===== Uscita dall'app (delegato: funziona anche sui pulsanti generati dinamicamente) =====
-    document.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-action="exit"]');
-      if (!btn) return;
-      window.close();
-      setTimeout(() => {
-        btn.closest('.exit-block')?.querySelector('.exit-hint')?.classList.remove('hidden');
-      }, 350);
     });
 
     // ===== Installazione come app (PWA) =====
