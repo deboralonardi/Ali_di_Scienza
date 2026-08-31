@@ -1,4 +1,4 @@
-const CACHE_NAME = 'missioni-v2';
+const CACHE_NAME = 'missioni-v3';
 const ASSETS = [
   'index.html',
   'manifest.json',

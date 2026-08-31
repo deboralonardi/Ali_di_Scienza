@@ -41,6 +41,9 @@
     ::-webkit-scrollbar { width: 6px; }
     ::-webkit-scrollbar-thumb { background: rgba(0,0,0,.15); border-radius: 3px; }
     .safe-bottom { padding-bottom: max(0.875rem, env(safe-area-inset-bottom)); }
+    .safe-bottom-lg { padding-bottom: max(4rem, calc(env(safe-area-inset-bottom) + 3rem)); }
+    @keyframes gentlePulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(192,38,211,.45); } 50% { box-shadow: 0 0 0 8px rgba(192,38,211,0); } }
+    .install-pulse { animation: gentlePulse 2.2s ease-out infinite; }
   </style>
 </head>
 <body class="bg-slate-900">
@@ -60,12 +63,22 @@
         </div>
       </header>
 
+      <div id="installBannerWrap" class="hidden shrink-0 px-5 pt-4">
+        <div class="install-pulse bg-gradient-to-r from-fuchsia-600 to-pink-600 text-white rounded-2xl p-3.5 flex items-center gap-3 shadow-lg shadow-fuchsia-900/20">
+          <span class="text-2xl leading-none">📲</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-bold leading-tight">Installa l'app sul telefono</p>
+            <p class="text-[11px] text-white/80 mt-0.5 leading-snug">Icona sulla home, si apre a schermo intero</p>
+          </div>
+          <button id="installBtn" class="shrink-0 px-3.5 py-2 rounded-lg bg-white text-fuchsia-700 text-xs font-bold">Installa</button>
+        </div>
+      </div>
+
       <main class="flex-1 overflow-y-auto px-5 py-5 space-y-4" id="missionListWrap">
         <!-- mission cards injected by JS -->
       </main>
 
-      <footer class="shrink-0 safe-bottom px-5 pt-3 bg-white border-t border-slate-200 text-center">
-        <button id="installBtn" class="hidden w-full mb-2 px-4 py-2.5 rounded-xl bg-fuchsia-600 text-white text-sm font-semibold">📲 Installa l'app</button>
+      <footer class="shrink-0 safe-bottom-lg px-5 pt-3 bg-white border-t border-slate-200 text-center">
         <p class="text-xs text-slate-400">Scorri e scegli la tua missione ✨</p>
         <p class="text-[10px] text-slate-300 mt-1">Creator: Debora Lonardi</p>
       </footer>
@@ -163,8 +176,8 @@
         id: 'creative-idea-board',
         title: 'Creative Idea Board',
         tool: 'Canva Whiteboard',
-        time: '10–15 minuti (poi resta aperta e aggiornabile)',
-        icon: '🗂️',
+        time: '10–15 minuti (aggiornamento automatico)',
+        icon: '🪧',
         gradient: 'from-emerald-500 to-teal-600',
         chip: 'bg-emerald-50 text-emerald-700',
         dot: 'bg-emerald-500',
@@ -311,18 +324,17 @@
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
-      const btn = document.getElementById('installBtn');
-      if (btn) btn.classList.remove('hidden');
+      document.getElementById('installBannerWrap')?.classList.remove('hidden');
     });
     document.getElementById('installBtn')?.addEventListener('click', async () => {
       if (!deferredInstallPrompt) return;
       deferredInstallPrompt.prompt();
       await deferredInstallPrompt.userChoice;
       deferredInstallPrompt = null;
-      document.getElementById('installBtn')?.classList.add('hidden');
+      document.getElementById('installBannerWrap')?.classList.add('hidden');
     });
     window.addEventListener('appinstalled', () => {
-      document.getElementById('installBtn')?.classList.add('hidden');
+      document.getElementById('installBannerWrap')?.classList.add('hidden');
     });
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
