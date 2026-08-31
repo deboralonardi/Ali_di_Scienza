@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Missioni sul Campo – Ali di Scienza</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#c026d3" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Missioni" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     html, body { height: 100%; }
@@ -60,6 +66,7 @@
       </main>
 
       <footer class="shrink-0 px-5 py-3 bg-white border-t border-slate-200 text-center">
+        <button id="installBtn" class="hidden w-full mb-2 px-4 py-2.5 rounded-xl bg-fuchsia-600 text-white text-sm font-semibold">📲 Installa l'app</button>
         <p class="text-xs text-slate-400">Scorri e scegli la tua missione ✨</p>
         <p class="text-[10px] text-slate-300 mt-1">Creator: Debora Lonardi</p>
       </footer>
@@ -290,6 +297,30 @@
       const foundIndex = MISSIONS.findIndex(m => m.id === hash);
       if (foundIndex >= 0) showMission(foundIndex); else showHome();
     });
+
+    // ===== Installazione come app (PWA) =====
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('installBtn');
+      if (btn) btn.classList.remove('hidden');
+    });
+    document.getElementById('installBtn')?.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById('installBtn')?.classList.add('hidden');
+    });
+    window.addEventListener('appinstalled', () => {
+      document.getElementById('installBtn')?.classList.add('hidden');
+    });
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
