@@ -37,8 +37,10 @@
     .fade-in { animation: fadeIn .35s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     .prose-body p, .prose-body li { line-height: 1.6; }
+    .prose-body mark { background: transparent; font-weight: 700; }
     ::-webkit-scrollbar { width: 6px; }
     ::-webkit-scrollbar-thumb { background: rgba(0,0,0,.15); border-radius: 3px; }
+    .safe-bottom { padding-bottom: max(0.875rem, env(safe-area-inset-bottom)); }
   </style>
 </head>
 <body class="bg-slate-900">
@@ -62,7 +64,7 @@
         <!-- mission cards injected by JS -->
       </main>
 
-      <footer class="shrink-0 px-5 py-3 bg-white border-t border-slate-200 text-center">
+      <footer class="shrink-0 safe-bottom px-5 pt-3 bg-white border-t border-slate-200 text-center">
         <button id="installBtn" class="hidden w-full mb-2 px-4 py-2.5 rounded-xl bg-fuchsia-600 text-white text-sm font-semibold">📲 Installa l'app</button>
         <p class="text-xs text-slate-400">Scorri e scegli la tua missione ✨</p>
         <p class="text-[10px] text-slate-300 mt-1">Creator: Debora Lonardi</p>
@@ -92,10 +94,11 @@
         <!-- sections injected by JS -->
       </main>
 
-      <footer class="shrink-0 px-4 py-3 bg-white border-t border-slate-200 flex items-center gap-2">
-        <button data-action="prev" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-100 text-slate-600 text-sm font-semibold disabled:opacity-30 disabled:cursor-not-allowed">‹ Precedente</button>
-        <button data-action="home" class="w-11 h-11 shrink-0 flex items-center justify-center rounded-xl bg-slate-100 text-slate-600 text-lg">🏠</button>
-        <button data-action="next" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold disabled:opacity-30 disabled:cursor-not-allowed">Successiva ›</button>
+      <footer class="shrink-0 safe-bottom px-4 pt-3 bg-white border-t border-slate-200">
+        <div class="flex flex-col gap-1.5 w-36">
+          <button data-action="prev" class="px-3 py-2 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold text-left disabled:opacity-30 disabled:cursor-not-allowed">‹ Precedente</button>
+          <button data-action="next" class="px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold text-left disabled:opacity-30 disabled:cursor-not-allowed">Successiva ›</button>
+        </div>
       </footer>
     </section>
 
@@ -112,21 +115,22 @@
         gradient: 'from-indigo-600 to-blue-600',
         chip: 'bg-indigo-50 text-indigo-700',
         dot: 'bg-indigo-500',
+        accentText: 'text-indigo-600',
         competenza: 'Sintesi di una fonte primaria + comunicazione tramite audio narrativo.',
         trasferibilita: 'Far fotografare agli studenti una fonte (storica, scientifica, letteraria) e trasformarla in un podcast a due voci — riutilizzabile su qualunque materia.',
         attenzione: 'Se il link resta su "Limitato", chi clicca vedrà una richiesta di accesso invece del podcast — controllare SEMPRE questo passaggio. Verificare che Sites e Drive siano aperti con lo stesso account Google. Se il file .wav desse problemi di anteprima, convertirlo in .mp3.',
         steps: [
           'Scegli una fonte sul posto: foto di un pannello informativo, foto di un oggetto/opera con relativa scheda, o appunti presi ascoltando una spiegazione.',
-          'Vai su notebooklm.google.com, accedi con il tuo account Google.',
+          'Vai su {{notebooklm.google.com}}, accedi con il tuo account Google.',
           'Crea un nuovo notebook (o usa quello già pronto per il gruppo).',
-          'Clicca "Aggiungi fonte" e carica la foto o incolla il testo scelto.',
-          'Nel pannello "Studio", vai su "Audio Overview" e clicca "Genera".',
+          'Clicca "{{Aggiungi fonte}}" e carica la foto o incolla il testo scelto.',
+          'Nel pannello "Studio", vai su "{{Audio Overview}}" e clicca "{{Genera}}".',
           '(Facoltativo) Prima di generare, aggiungi un\'istruzione di focus, es: "Spiegalo come se lo raccontassi a uno studente di terza media, tono curioso".',
           'Attendi 1-2 minuti, ascolta il risultato.',
-          'Clicca sui tre puntini accanto al player → Scarica → ottieni un file audio (.wav).',
-          'Carica il file audio su Google Drive.',
-          'Clic destro sul file → Condividi → cambia da "Limitato" a "Chiunque abbia il link" (Visualizzatore) → copia il link.',
-          'Vai sulla pagina "Podcast" del Sites. Inserisci un\'immagine o un pulsante.',
+          'Clicca sui tre puntini accanto al player → {{Scarica}} → ottieni un file audio (.wav).',
+          'Carica il file audio su {{Google Drive}}.',
+          'Clic destro sul file → {{Condividi}} → cambia da "Limitato" a "{{Chiunque abbia il link}}" (Visualizzatore) → copia il link.',
+          'Vai sulla pagina "{{Podcast}}" del Sites. Inserisci un\'immagine o un pulsante.',
           'Seleziona l\'immagine/pulsante → icona "link" → incolla il link di Drive.',
           'Il click sull\'immagine/pulsante aprirà il podcast del gruppo, aggiunto accanto a quelli degli altri.'
         ]
@@ -140,18 +144,19 @@
         gradient: 'from-rose-500 to-pink-600',
         chip: 'bg-rose-50 text-rose-700',
         dot: 'bg-rose-500',
+        accentText: 'text-rose-600',
         competenza: 'Sintesi visiva e verbale in un formato breve, comunicazione efficace in spazi ridotti, collaborazione nella scelta della didascalia.',
         trasferibilita: 'Far raccontare agli studenti un concetto o un momento in un reel di pochi secondi, con foto e didascalia in prima persona — riusabile su qualunque materia.',
         attenzione: 'Scegliere in anticipo un template con pochi slot semplici. Verificare tipo di ogni slot (foto/video) prima di sostituire. Aspettare il bordo di evidenziazione prima di rilasciare il trascinamento, altrimenti la sostituzione è parziale.',
         steps: [
           'Scatta 3 foto (o video brevi) di un soggetto scelto sul posto.',
-          'Genera con Gemini 2-3 didascalie brevi (max 8 parole) in prima persona, tono a scelta, allegando una foto.',
-          'Su Canva, scegli un template semplice, con pochi slot ben distinti nel design centrale (evitare template con molte scene in timeline).',
-          'Carica le tue foto in "Caricamenti" (pannello a sinistra).',
+          'Genera con {{Gemini}} 2-3 didascalie brevi (max 8 parole) in prima persona, tono a scelta, allegando una foto.',
+          'Su {{Canva}}, scegli un template semplice, con pochi slot ben distinti nel design centrale (evitare template con molte scene in timeline).',
+          'Carica le tue foto in "{{Caricamenti}}" (pannello a sinistra).',
           'Sostituzione degli slot: trascina la tua foto direttamente sopra il riquadro grande al centro (il canvas), non sulla timeline in basso. Aspetta che appaia un bordo/evidenziazione colorata attorno all\'immagine esistente prima di rilasciare il mouse. Verifica sempre il tipo di contenuto di ogni slot (foto/video) prima di sostituire. Ripeti per tutti gli slot presenti.',
           'Incolla la didascalia scelta come testo sovrimpresso.',
-          'In Canva, clicca Condividi → "Codice di incorporamento" (è un codice HTML) → seleziona la prima opzione e copia il codice.',
-          'Vai sulla pagina "Reel" del Sites → Inserisci → Incorpora → incolla il codice.'
+          'In Canva, clicca {{Condividi}} → "{{Codice di incorporamento}}" (è un codice HTML) → seleziona la prima opzione e copia il codice.',
+          'Vai sulla pagina "{{Reel}}" del Sites → Inserisci → Incorpora → incolla il codice.'
         ]
       },
       {
@@ -163,17 +168,18 @@
         gradient: 'from-emerald-500 to-teal-600',
         chip: 'bg-emerald-50 text-emerald-700',
         dot: 'bg-emerald-500',
+        accentText: 'text-emerald-600',
         competenza: 'Riflessione critica condivisa e sintesi rapida di feedback in forma visiva (metodo post-it/mapping collaborativo).',
         trasferibilita: 'Ottimo format per un brainstorming di classe in tempo reale, raccolta feedback su un progetto, autovalutazione post-attività con post-it colorati digitali.',
         attenzione: 'Una volta incorporata in Sites, la board si aggiorna automaticamente ogni volta che qualcuno la modifica — basta ricaricare la pagina, non serve rigenerare il codice di embed ogni volta. Verificare i permessi di condivisione (accesso in modifica) per chi deve poter scrivere.',
         steps: [
-          'Apri Canva, nella barra di ricerca digita "Lavagna online" (whiteboard).',
+          'Apri {{Canva}}, nella barra di ricerca digita "{{Lavagna online}}" (whiteboard).',
           'Scegli un modello tra quelli proposti ed entra nel progetto.',
-          'In alto, clicca Condividi per invitare gli altri membri del gruppo a collaborare in tempo reale (link impostato su "può modificare").',
+          'In alto, clicca {{Condividi}} per invitare gli altri membri del gruppo a collaborare in tempo reale (link impostato su "può modificare").',
           'Organizza la lavagna in sezioni/domande guida, ad esempio: "Cosa ti è piaciuto di più?", "Cosa modificheresti?", "Cosa vorresti approfondire in futuro?".',
           'Ognuno aggiunge i propri pensieri con foglietti adesivi colorati: verde per commenti positivi, rosso per suggerimenti o criticità.',
-          'Quando pronta (anche solo in parte), vai su Condividi → Altro → Incorpora, copia il codice HTML.',
-          'Su Sites, vai sulla pagina dedicata → Inserisci → Incorpora → incolla il codice HTML.'
+          'Quando pronta (anche solo in parte), vai su {{Condividi}} → Altro → {{Incorpora}}, copia il codice HTML.',
+          'Su Sites, vai sulla pagina dedicata → Inserisci → {{Incorpora}} → incolla il codice HTML.'
         ]
       },
       {
@@ -185,18 +191,19 @@
         gradient: 'from-amber-500 to-orange-600',
         chip: 'bg-amber-50 text-amber-700',
         dot: 'bg-amber-500',
+        accentText: 'text-amber-700',
         competenza: 'Utilizzo di un prompt testuale per guidare una generazione AI mirata; distinzione tra documentare un dato reale e generare uno scenario immaginato.',
         trasferibilita: 'Far animare agli studenti una foto/immagine per mostrare un fenomeno in movimento (una reazione chimica, un evento storico, un ciclo naturale).',
         attenzione: 'Se il caricamento/copia del codice da telefono risulta scomodo: invia il codice HTML a te stesso via email (o scrivilo in una nota/file) e completalo più tardi da un computer. Verificare che il piano Canva includa Canva AI per la generazione video (Pro/Team/Education con crediti AI).',
         steps: [
           'Scatta una foto con un buon potenziale di movimento (tessuti, acqua, foglie, luce, gente che cammina).',
-          'Apri Canva → nella barra laterale cerca "Canva AI" e aprilo.',
+          'Apri {{Canva}} → nella barra laterale cerca "{{Canva AI}}" e aprilo.',
           'Scrivi nella chat: "Voglio creare un progetto che parte da un\'immagine e la animi in un breve video".',
           'Quando richiesto, carica la foto appena scattata.',
           'Canva AI genera il video: guardalo, e se non convince chiedi una variazione nella stessa chat.',
-          'Una volta soddisfatti, apri il video e clicca Condividi.',
-          'Scegli Codice di incorporamento (è un codice HTML) → seleziona la prima opzione → copia il codice.',
-          'Vai sulla pagina "Video" del Sites → Inserisci → Incorpora → incolla il codice HTML.'
+          'Una volta soddisfatti, apri il video e clicca {{Condividi}}.',
+          'Scegli {{Codice di incorporamento}} (è un codice HTML) → seleziona la prima opzione → copia il codice.',
+          'Vai sulla pagina "{{Video}}" del Sites → Inserisci → Incorpora → incolla il codice HTML.'
         ]
       }
     ];
@@ -223,6 +230,10 @@
       });
     }
 
+    function highlightStep(text, accentClass) {
+      return text.replace(/\{\{(.+?)\}\}/g, (_, term) => `<strong class="${accentClass}">${term}</strong>`);
+    }
+
     function calloutBlock(icon, label, text, borderColor, bgColor, textColor) {
       return `
         <div class="rounded-2xl border ${borderColor} ${bgColor} p-4">
@@ -246,7 +257,7 @@
       const stepsHtml = m.steps.map((s, i) => `
         <li class="flex gap-3 items-start">
           <span class="w-6 h-6 shrink-0 rounded-full ${m.dot} text-white text-xs font-bold flex items-center justify-center mt-0.5">${i + 1}</span>
-          <span class="text-sm text-slate-700 leading-relaxed">${s}</span>
+          <span class="text-sm text-slate-700 leading-relaxed">${highlightStep(s, m.accentText)}</span>
         </li>`).join('');
 
       document.getElementById('missionBody').innerHTML = `
